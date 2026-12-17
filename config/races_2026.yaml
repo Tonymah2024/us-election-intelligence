@@ -9,6 +9,10 @@ senate:
   regular: [AL, AK, AR, CO, DE, GA, ID, IL, IA, KS, KY, LA, ME, MA, MI, MN, MS,
             MT, NE, NH, NJ, NM, NC, OK, OR, RI, SC, SD, TN, TX, VA, WV, WY]
   special: [OH, FL]
+  # Class of the seats being filled by the specials. Seats on the ballot are picked by
+  # class (not Wikipedia's 'next election' year, which flips to the winner's next
+  # term once a 2026 result is certified).
+  special_class: 3
   page_regular: "2026 United States Senate election in {state_name}"
   page_special: "2026 United States Senate special election in {state_name}"
   # Seats NOT up in 2026 are derived from MEDSL 2022 + 2024 results

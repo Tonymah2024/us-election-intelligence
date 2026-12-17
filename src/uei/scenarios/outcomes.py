@@ -411,13 +411,14 @@ def current_senate() -> dict | None:
     if s.empty:
         return None
     from .. import config
+    from . import races
     ic = config.races_2026()["senate"].get("independents_caucus", {})
     cnt = s["party"].value_counts()
     caucus = s.apply(lambda r: ic.get(r["state"], "unaligned") if r["party"] == "I" else r["party"], axis=1)
     return {"D": int(cnt.get("D", 0)), "R": int(cnt.get("R", 0)), "I": int(cnt.get("I", 0)),
             "vacant": 100 - len(s), "caucus": caucus.value_counts().to_dict(),
             "label": "the current Senate (Wikipedia, List of current United States senators)",
-            "up_now": s[s["next_election"] == 2026]["party"].value_counts().to_dict(), "table": s}
+            "up_now": s[races.senate_on_ballot(s, 2026)]["party"].value_counts().to_dict(), "table": s}
 
 
 def current_house() -> dict | None:

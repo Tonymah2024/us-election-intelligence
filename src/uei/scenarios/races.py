@@ -140,18 +140,28 @@ def presidential_units(year: int, baseline: str = "results", baseline_year: int 
 
 
 # --------------------------------------------------------------------------- Senate
+def senate_on_ballot(s: pd.DataFrame, cycle: int = 2026) -> pd.Series:
+    """True for seats contested in `cycle`, by Senate class: the regular class for the
+    cycle (2024 -> 1, 2026 -> 2, 2028 -> 3) plus the configured special-election seats.
+    Uses `class`, not `next_election`, so it stays right after results are certified."""
+    rc = config.races_2026()["senate"]
+    regular_class = (cycle - 2024) // 2 % 3 + 1
+    special = s["state"].isin(rc.get("special", [])) & (s["class"] == rc.get("special_class", 3))
+    return (s["class"] == regular_class) | special
+
+
 def senate_holdovers(cycle: int = 2026) -> tuple[dict, pd.DataFrame]:
     """Seats not on the ballot in `cycle`.
 
-    Primary source: Wikipedia 'List of current United States senators' (seats whose
-    next election is not `cycle`; reflects appointments and party changes).
+    Primary source: Wikipedia 'List of current United States senators' (seats not in
+    the cycle's class or special list; reflects appointments and party changes).
     Fallback: regular winners of the cycle-2 and cycle-4 elections in MEDSL,
     excluding seats with a special election in `cycle` (note: MEDSL lacks CT 2022)."""
     rc = config.races_2026()["senate"]
     cur = config.data_dir() / "processed" / "current_senators.csv"
     if cur.exists():
         s = pd.read_csv(cur)
-        h = s[s["next_election"] != cycle].copy()
+        h = s[~senate_on_ballot(s, cycle)].copy()
         h["caucus"] = [rc.get("independents_caucus", {}).get(st, p) if p == "I" else p
                        for st, p in zip(h["state"], h["party"])]
         h = h.rename(columns={"senator": "winner"}).assign(elected="current senator", source="wikipedia")
